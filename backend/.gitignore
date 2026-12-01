@@ -1,0 +1,38 @@
+# --- secrets / environment ---
+.env
+.env.*
+!.env.example
+
+# --- runtime data: customer uploads, sessions, backups ---
+/uploads/
+/.backup-delivery-fee/
+/sessions/
+*.bak
+
+# --- logs (production logs contained phone numbers / emails) ---
+*.log
+api/otp_log.txt
+subscriber-list.txt
+
+# --- database dumps (only the schema-only file is tracked) ---
+db/*.sql
+!db/moving_bazaar.schema.sql
+database/backups/
+*.sql.gz
+*.dump
+
+# --- archives / OS / editor ---
+*.zip
+*.tar
+*.tar.gz
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# customer-uploaded images (written by the API at runtime)
+/controlpanel/Images/pickndeliver/*
+!/controlpanel/Images/pickndeliver/.gitkeep
+/controlpanel/Images/user_profiles/
+/controlpanel/Images/Delivery/
+/Images/Delivery/

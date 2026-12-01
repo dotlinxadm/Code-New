@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  /* Brand colors taken from the logo mark (public/icons/logo.svg): blue #0090D4, red #FA0100 */
+  --primary: #0090D4;
+  --secondary: #0077B0;
+  --accent: #FA0100;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-brand-sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --primary: #0090D4;
+    --secondary: #0077B0;
+    --accent: #FA0100;
+  }
+}
+
+body {
+  /* background: var(--background); */
+  /* color: var(--foreground); */
+  font-family: var(--font-brand-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+   --color-primary: #0090D4;
+   --color-accent: #FA0100;
+}
+
+/* Shared card / elevation language used across redesigned pages */
+.ui-card {
+  background: #fff;
+  border-radius: 1rem;
+  border: 1px solid rgb(229 231 235);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+}
+
+/* Prevent page from scrolling while loader is visible */
+body.loading {
+  overflow: hidden;
+}
+
+/* Dimmed full-screen background */
+body.loading::before {
+  content: "";
+  position: fixed;
+  inset: 0;                       /* top:0;right:0;bottom:0;left:0; */
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 9998;
+  pointer-events: auto;           /* block clicks on page under overlay */
+}
+
+/* Centered spinner */
+body.loading::after {
+  content: "";
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%) rotate(0deg); /* keep translate in animation */
+  border-radius: 50%;
+  border: 6px solid rgba(255, 255, 255, 0.18);
+  border-top-color: #0090D4;      /* spinner color */
+  box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+  z-index: 9999;
+  animation: loader-spin 0.9s linear infinite;
+}
+
+/* Spinner animation */
+@keyframes loader-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* make spinner slightly smaller on very small screens */
+@media (max-width: 420px) {
+  body.loading::after {
+    width: 44px;
+    height: 44px;
+    border-width: 5px;
+  }
+}
