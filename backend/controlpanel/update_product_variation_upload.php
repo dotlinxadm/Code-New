@@ -1,0 +1,142 @@
+<?php
+    include('include/connection.php');
+    include('../api/password.php');
+
+    $pageName = 'Control';
+    $controlActivation = 'active';
+    $controlToggle = 'true';
+
+    if(isset($_POST['upload'])){
+        $file = $_FILES['file_upload']['tmp_name'];
+
+        $handle = fopen($file, "r");
+        $c = 0;
+        $my_products = array();
+        while(($filesop = fgetcsv($handle, 1000, ",")) !== false)
+        {
+            $product_id = $filesop[0];
+            $product_variation_name = $filesop[1];
+            $product_variation_unit_id = $filesop[2];
+            $percentage = $filesop[3];
+            $variation_purchasing_amount = $filesop[4];
+
+            // $sql = "SELECT * FROM product WHERE product_id='$product_id'";
+            // $result = $conn->query($sql);
+            // $row = $result->fetch_assoc();
+
+            // $percentage = $row['percentage'];
+
+            $sql = "UPDATE product SET percentage='$percentage' WHERE product_id='$product_id'";
+            $conn->query($sql);
+
+            $selling_amt = ($percentage / 100 * $variation_purchasing_amount) + $variation_purchasing_amount;
+
+            if($c != 0){
+                
+                if(!in_array($product_id, $my_products))
+                {
+                    $sql = "DELETE FROM product_variation WHERE product_id='$product_id'";
+                    $conn->query($sql);
+                    array_push($my_products, $product_id);
+                }
+
+                $sql = "INSERT INTO product_variation (product_variation_name,product_variation_unit_id,variation_purchasing_amount,variation_selling_amt,product_id) VALUES ('$product_variation_name','$product_variation_unit_id','$variation_purchasing_amount','$selling_amt','$product_id')";
+                if($conn->query($sql) ==TRUE){
+                    header("location: update_product_variation_upload.php?msg=Upload Success!");
+                }else{
+                    header("location: update_product_variation_upload.php?msg=Upload Failed!");
+                }
+            }
+            $c++;
+        }
+    }
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no">
+    <title>Update Product Variation Upload | Moving Bazaar</title>
+    <link rel="icon" type="image/x-icon" href="assets/img/favicon.png"/>
+    
+    <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet">
+    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/plugins.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/manual.css" rel="stylesheet" type="text/css" />
+    <link href="assets/css/elements/avatar.css" rel="stylesheet" type="text/css" />
+    <link href="plugins/notification/snackbar/snackbar.min.css" rel="stylesheet" type="text/css" />
+
+    <link rel="stylesheet" type="text/css" href="assets/css/tables/table-basic.css"/>
+
+    <link rel="stylesheet" type="text/css" href="plugins/table/datatable/datatables.css">
+    <link rel="stylesheet" type="text/css" href="assets/css/forms/theme-checkbox-radio.css">
+    <link rel="stylesheet" type="text/css" href="plugins/table/datatable/dt-global_style.css">
+
+    <link href="assets/css/components/custom-modal.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="plugins/font-icons/fontawesome/css/regular.css">
+    <link rel="stylesheet" href="plugins/font-icons/fontawesome/css/fontawesome.css">
+    <link rel="stylesheet" type="text/css" href="plugins/bootstrap-select/bootstrap-select.min.css">
+</head>
+<body class="sidebar-noneoverflow">
+    <?php include('include/navbar.php') ?>
+    <div class="main-container" id="container">
+        <div class="overlay"></div>
+        <div class="cs-overlay"></div>
+        <div class="search-overlay"></div>
+
+        <?php include('include/sidebar.php') ?>
+
+        <div id="content" class="main-content">
+            <div class="layout-px-spacing">
+            <?php include('include/notification.php') ?>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="statbox widget box box-shadow">
+                            <div class="widget-header">
+                                <div class="row">
+                                    <div class="col-xl-10 col-md-10 col-sm-10 col-10">
+                                        <h4>Update Product Variation File Upload (In CSV File)</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="widget-content widget-content-area">
+                                <form method="post" enctype="multipart/form-data">
+
+                                    <div class="row mt-3 mb-3">
+                                        <div class="col-sm-4">
+                                            <input class="form-control" type="file" name="file_upload" id="file_upload">
+                                        </div>
+                                        <div class="col-sm-4 mt-2">
+                                            <input type="submit" value="Upload" name="upload">
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php include('include/footer.php') ?>
+        </div>
+    </div>
+
+    <script src="assets/js/libs/jquery-3.1.1.min.js"></script>
+    <script src="bootstrap/js/popper.min.js"></script>
+    <script src="bootstrap/js/bootstrap.min.js"></script>
+    <script src="plugins/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/manual.js"></script>
+    <script src="assets/js/custom.js"></script>
+    <script src="assets/js/elements/custom-search.js"></script>
+    <script src="plugins/notification/snackbar/snackbar.min.js"></script>
+    <script src="assets/js/components/notification/custom-snackbar.js"></script>
+    <script src="plugins/table/datatable/datatables.js"></script>
+    <script src="plugins/bootstrap-select/bootstrap-select.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            App.init();
+        });
+    </script>
+</body>
+</html>
